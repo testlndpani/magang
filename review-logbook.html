@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Review &amp; Tanda Tangan Logbook | Merdeka Gold Resources</title>
+  <link rel="icon" type="image/x-icon" href="./assets/favicon.ico" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#903f00",
+            "primary-container": "#b45309",
+            "primary-light": "#fff1eb",
+            tertiary: "#00625b",
+            "tertiary-soft": "#e6f7f5",
+            ink: "#0f172a",
+            "ink-muted": "#475569",
+            "ink-subtle": "#64748b",
+            line: "#e2e8f0"
+          },
+          fontFamily: {
+            headline: ["Space Grotesk", "sans-serif"],
+            body: ["Manrope", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { overflow-x: hidden; }
+    body { font-family: "Manrope", sans-serif; background: #f8fafc; color: #0f172a; }
+    .font-headline { font-family: "Space Grotesk", sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-line sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <img src="./assets/Logo-MGR-Long-default.png" alt="Merdeka Gold Resources" class="h-7 sm:h-8 w-auto object-contain" />
+      <span class="px-2.5 py-1 rounded-full bg-tertiary-soft text-tertiary border border-teal-200 text-[11px] font-bold">
+        Penilaian Logbook Mentor
+      </span>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main id="review-root" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-5 space-y-4">
+    <div class="bg-white rounded-2xl border border-line p-8 text-center text-sm text-ink-muted">
+      Memuat detail logbook...
+    </div>
+  </main>
+
+  <footer class="py-4 text-center text-[11px] text-ink-subtle">
+    Merdeka Gold Resources • Pani Gold Project L&amp;D
+  </footer>
+
+  <script src="./assets/js/magang-store.js"></script>
+  <script>
+    let reviewData = null;
+    let selectedStatus = "Disetujui";
+    let sigDrawn = false;
+
+    function esc(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function formatDateID(iso) {
+      if (!iso) return "-";
+      const p = String(iso).split("-");
+      if (p.length !== 3) return iso;
+      const m = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      return `${parseInt(p[2], 10)} ${m[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+    }
+
+    function extractDriveFileId(url) {
+      const str = String(url || "");
+      const m1 = str.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return "";
+    }
+
+    function decodeSnapshot(b64) {
+      if (!b64) return null;
+      try {
+        const bin = atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function statusPill(st) {
+      const l = String(st || "Pending").toLowerCase();
+      let cls = "bg-amber-50 text-amber-800 border-amber-200";
+      if (l === "disetujui") cls = "bg-teal-50 text-tertiary border-teal-200";
+      else if (l === "revisi") cls = "bg-red-50 text-red-700 border-red-200";
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${cls}">${esc(st || "Pending")}</span>`;
+    }
+
+    async function loadReview() {
+      const params = new URLSearchParams(window.location.search);
+      const logId = params.get("log") || "";
+      const snap = decodeSnapshot(params.get("d"));
+
+      if (!logId && !snap) {
+        document.getElementById("review-root").innerHTML = `
+          <div class="bg-white rounded-2xl border border-line p-6 text-center space-y-2">
+            <span class="material-symbols-outlined text-4xl text-amber-600">link_off</span>
+            <h1 class="font-headline text-lg font-bold text-ink">Tautan Logbook Tidak Valid</h1>
+            <p class="text-xs text-ink-muted">Minta peserta mengirimkan kembali link penilaian logbook yang lengkap.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Coba fetch live dari Spreadsheet / Store lokal
+      const fetched = logId ? await MagangStore.fetchLogbookReviewDetail(logId) : null;
+      if (fetched && fetched.success && fetched.data) {
+        reviewData = fetched.data;
+        if (snap) {
+          if (!reviewData.peserta && snap.nama) reviewData.peserta = { magang_id: snap.mgn, nama_lengkap: snap.nama, Departemen: snap.dept, asal_instansi: snap.inst };
+          if (!reviewData.mentor && snap.pbNama) reviewData.mentor = { pembimbing_id: snap.pb, nama_lengkap: snap.pbNama, peran: "Lapangan" };
+        }
+      } else if (snap) {
+        reviewData = {
+          log: {
+            log_id: logId || snap.log || "LOG",
+            magang_id: snap.mgn || "",
+            tanggal: snap.tgl || "",
+            jam_kerja: snap.jam || "",
+            ringkasan_kegiatan: snap.keg || "",
+            output_hasil: snap.out || "",
+            link_bukti: snap.lnk || "",
+            status_verifikasi: snap.st || "Pending",
+            pembimbing_id: snap.pb || "",
+            komentar_review: ""
+          },
+          peserta: { magang_id: snap.mgn || "", nama_lengkap: snap.nama || "Peserta Magang", Departemen: snap.dept || "-", asal_instansi: snap.inst || "-" },
+          mentor: { pembimbing_id: snap.pb || "", nama_lengkap: snap.pbNama || "Mentor Terpilih", peran: "Lapangan" },
+          preview: null,
+          signature: null
+        };
+      }
+
+      if (!reviewData || !reviewData.log) {
+        document.getElementById("review-root").innerHTML = `
+          <div class="bg-white rounded-2xl border border-line p-6 text-center space-y-2">
+            <span class="material-symbols-outlined text-4xl text-red-500">error</span>
+            <h1 class="font-headline text-lg font-bold text-ink">Logbook Tidak Ditemukan</h1>
+            <p class="text-xs text-ink-muted">ID Logbook <b>${esc(logId)}</b> tidak ditemukan di database.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const meta = MagangStore.getLogbookMeta(reviewData.log.log_id);
+      if (!reviewData.preview && meta.preview) reviewData.preview = meta.preview;
+      if (!reviewData.signature && meta.signature) reviewData.signature = meta.signature;
+
+      selectedStatus = reviewData.log.status_verifikasi === "Revisi" ? "Revisi" : "Disetujui";
+      renderReviewPage();
+    }
+
+    function renderEvidencePreview(log, preview) {
+      const url = log.link_bukti || "";
+      const driveId = extractDriveFileId(url);
+      const localImg = preview?.dataUrl && String(preview.dataUrl).startsWith("data:image/") ? preview.dataUrl : "";
+      const isDirectImg = /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url);
+
+      let mediaHtml = "";
+      if (localImg) {
+        mediaHtml = `
+          <img src="${localImg}" alt="Bukti Kegiatan" class="w-full max-h-80 object-contain rounded-xl border border-line bg-slate-50" />
+        `;
+      } else if (driveId) {
+        const thumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+        mediaHtml = `
+          <img src="${thumbUrl}" alt="Preview Google Drive" class="w-full max-h-80 object-contain rounded-xl border border-line bg-slate-50" onerror="this.style.display='none'" />
+        `;
+      } else if (isDirectImg) {
+        mediaHtml = `
+          <img src="${esc(url)}" alt="Bukti Kegiatan" class="w-full max-h-80 object-contain rounded-xl border border-line bg-slate-50" onerror="this.style.display='none'" />
+        `;
+      }
+
+      if (!url && !localImg) {
+        return `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-line text-xs text-ink-subtle text-center">Tidak ada lampiran bukti.</div>`;
+      }
+
+      return `
+        <div class="space-y-2.5">
+          ${mediaHtml}
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-line text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-primary shrink-0">attach_file</span>
+              <span class="font-semibold text-ink truncate">${esc(preview?.fileName || (driveId ? "File tersimpan di Google Drive" : url))}</span>
+            </div>
+            ${url ? `
+              <a href="${esc(url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-xs inline-flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                Buka di Drive
+              </a>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReviewPage() {
+      const { log, peserta: p, mentor, preview, signature } = reviewData;
+      const mentorName = mentor?.nama_lengkap || log.pembimbing_id || "Pembimbing Terpilih";
+
+      document.getElementById("review-root").innerHTML = `
+        <!-- Banner Mentor Terpilih -->
+        <section class="bg-tertiary text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-xs">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider opacity-85">Mentor Terpilih</p>
+            <h1 class="font-headline text-base sm:text-lg font-bold truncate">${esc(mentorName)}</h1>
+            <p class="text-xs opacity-90 truncate">${esc(mentor?.pembimbing_id && mentor.pembimbing_id !== mentorName ? mentor.pembimbing_id : "")}${mentor?.peran ? `${mentor?.pembimbing_id && mentor.pembimbing_id !== mentorName ? " • " : ""}Pembimbing ${esc(mentor.peran)}` : ""}</p>
+          </div>
+          <div class="shrink-0 bg-white/15 px-3 py-1.5 rounded-xl text-right">
+            <p class="text-[10px] uppercase opacity-80">ID Logbook</p>
+            <p class="font-headline text-sm font-bold tabular-nums">${esc(log.log_id)}</p>
+          </div>
+        </section>
+
+        <!-- Detail Peserta & Kegiatan -->
+        <section class="bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+            <div>
+              <h2 class="font-headline text-base sm:text-lg font-bold text-ink">${esc(p?.nama_lengkap || log.magang_id)}</h2>
+              <p class="text-xs text-ink-subtle">${esc(log.magang_id)} • ${esc(p?.Departemen || "-")} • ${esc(p?.asal_instansi || "-")}</p>
+            </div>
+            ${statusPill(log.status_verifikasi)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-line">
+              <p class="text-ink-subtle">Tanggal Kegiatan</p>
+              <p class="font-bold text-ink text-sm mt-0.5">${formatDateID(log.tanggal)}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-line">
+              <p class="text-ink-subtle">Durasi / Jam Kerja</p>
+              <p class="font-bold text-ink text-sm mt-0.5 tabular-nums">${esc(log.jam_kerja)} Jam</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-line">
+              <p class="text-ink-subtle font-semibold mb-1">Ringkasan Kegiatan</p>
+              <p class="text-sm font-semibold text-ink leading-relaxed whitespace-pre-wrap">${esc(log.ringkasan_kegiatan)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-line">
+              <p class="text-ink-subtle font-semibold mb-1">Output / Hasil Kerja</p>
+              <p class="text-sm font-bold text-ink">${esc(log.output_hasil || "-")}</p>
+            </div>
+          </div>
+
+          <!-- Preview Foto / File Bukti -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-ink">Preview Bukti / Lampiran</p>
+            ${renderEvidencePreview(log, preview)}
+          </div>
+        </section>
+
+        <!-- Form Penilaian & Tanda Tangan Mentor -->
+        <section class="bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs space-y-4">
+          <h3 class="font-headline text-base font-bold text-ink">Penilaian &amp; Tanda Tangan Mentor</h3>
+
+          ${signature?.dataUrl ? `
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-between gap-3 text-xs">
+              <div>
+                <p class="font-bold text-tertiary">✓ Sudah Ditandatangani Mentor</p>
+                <p class="text-ink-muted">${esc(signature.signedBy || mentorName)}</p>
+              </div>
+              <img src="${signature.dataUrl}" alt="TTD Mentor" class="h-12 object-contain bg-white rounded border border-teal-200 px-2" />
+            </div>
+          ` : ""}
+
+          <div id="rev-alert" class="hidden p-3 rounded-xl text-xs border"></div>
+
+          <form id="mentor-link-review-form" onsubmit="handleSaveReview(event)" class="space-y-4 text-xs">
+            <!-- Status Keputusan -->
+            <div>
+              <label class="block font-bold text-ink mb-1.5">Keputusan Verifikasi *</label>
+              <div class="grid grid-cols-3 gap-2">
+                ${[
+                  ["Disetujui", "Setujui", "check_circle", "bg-tertiary text-white border-tertiary"],
+                  ["Revisi", "Revisi", "edit_note", "bg-red-600 text-white border-red-600"],
+                  ["Pending", "Tahan", "pause_circle", "bg-amber-600 text-white border-amber-600"]
+                ].map(([val, lbl, ic, activeCls]) => `
+                  <button type="button" onclick="selectReviewStatus('${val}')" id="st-btn-${val}" class="py-2.5 px-2 rounded-xl border font-bold text-xs flex items-center justify-center gap-1 cursor-pointer transition-all ${selectedStatus === val ? activeCls : "bg-slate-50 text-ink border-line"}">
+                    <span class="material-symbols-outlined text-[16px]">${ic}</span>
+                    <span>${lbl}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold text-ink mb-1">Nilai Kegiatan (0–100)</label>
+                <input name="nilai_logbook" type="number" min="0" max="100" value="${esc(signature?.score || "90")}" class="w-full px-3 py-2.5 rounded-xl border border-line text-sm font-bold tabular-nums" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-ink mb-1">Catatan / Umpan Balik Mentor</label>
+                <input name="komentar_review" placeholder="Komentar penilaian (wajib diisi jika Revisi)..." class="w-full px-3 py-2.5 rounded-xl border border-line text-sm" />
+              </div>
+            </div>
+
+            <!-- Canvas Tanda Tangan Digital Mentor -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-ink">Tanda Tangan Digital Mentor *</label>
+                <button type="button" onclick="clearMentorSig()" class="text-[11px] font-bold text-red-600 hover:underline cursor-pointer">Hapus TTD</button>
+              </div>
+              <canvas id="mentor-sig-canvas" width="560" height="140" class="w-full h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 touch-none cursor-crosshair"></canvas>
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-line cursor-pointer">
+              <input type="checkbox" id="confirm-mentor-identity" required class="mt-0.5 w-4 h-4 accent-teal-700" />
+              <span class="text-xs text-ink">Saya mengonfirmasi sebagai <b>${esc(mentorName)}</b> (Mentor Terpilih) dan menyetujui hasil penilaian logbook ini.</span>
+            </label>
+
+            <button type="submit" id="btn-submit-review" class="w-full py-3 px-4 rounded-xl bg-tertiary hover:opacity-95 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+              <span class="material-symbols-outlined text-[19px]">verified</span>
+              <span>Simpan Penilaian &amp; Tanda Tangan</span>
+            </button>
+          </form>
+        </section>
+      `;
+
+      setupMentorSigCanvas();
+    }
+
+    function selectReviewStatus(st) {
+      selectedStatus = st;
+      const styles = {
+        Disetujui: "bg-tertiary text-white border-tertiary",
+        Revisi: "bg-red-600 text-white border-red-600",
+        Pending: "bg-amber-600 text-white border-amber-600"
+      };
+      ["Disetujui", "Revisi", "Pending"].forEach(k => {
+        const btn = document.getElementById(`st-btn-${k}`);
+        if (!btn) return;
+        btn.className = `py-2.5 px-2 rounded-xl border font-bold text-xs flex items-center justify-center gap-1 cursor-pointer transition-all ${k === st ? styles[k] : "bg-slate-50 text-ink border-line"}`;
+      });
+    }
+
+    function setupMentorSigCanvas() {
+      const canvas = document.getElementById("mentor-sig-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f172a";
+      sigDrawn = false;
+
+      let drawing = false;
+      const posOf = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+      };
+      const down = (ev) => { drawing = true; sigDrawn = true; const p = posOf(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); ev.preventDefault(); };
+      const move = (ev) => { if (!drawing) return; const p = posOf(ev); ctx.lineTo(p.x, p.y); ctx.stroke(); ev.preventDefault(); };
+      const up = () => { drawing = false; };
+
+      canvas.onmousedown = down;
+      canvas.onmousemove = move;
+      canvas.onmouseup = up;
+      canvas.onmouseleave = up;
+      canvas.addEventListener("touchstart", down, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", up);
+    }
+
+    function clearMentorSig() {
+      const c = document.getElementById("mentor-sig-canvas");
+      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      sigDrawn = false;
+    }
+
+    function showRevAlert(msg, isErr) {
+      const el = document.getElementById("rev-alert");
+      el.className = `p-3 rounded-xl text-xs border font-semibold ${isErr ? "bg-red-50 border-red-200 text-red-800" : "bg-teal-50 border-teal-200 text-tertiary"}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    async function handleSaveReview(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const comment = String(fd.get("komentar_review") || "").trim();
+      const score = String(fd.get("nilai_logbook") || "").trim();
+
+      if (selectedStatus === "Revisi" && !comment) {
+        showRevAlert("Wajib menuliskan catatan revisi agar peserta tahu bagian yang harus diperbaiki.", true);
+        return;
+      }
+      if (!sigDrawn && !reviewData.signature?.dataUrl) {
+        showRevAlert("Silakan goreskan tanda tangan digital Anda terlebih dahulu.", true);
+        return;
+      }
+
+      const canvas = document.getElementById("mentor-sig-canvas");
+      const sigDataUrl = sigDrawn && canvas ? canvas.toDataURL("image/png") : (reviewData.signature?.dataUrl || "");
+      const mentorName = reviewData.mentor?.nama_lengkap || reviewData.log.pembimbing_id || "Mentor Terpilih";
+
+      const btn = document.getElementById("btn-submit-review");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Menyimpan...</span>`;
+
+      const res = await MagangStore.submitMentorLinkReview({
+        log_id: reviewData.log.log_id,
+        pembimbing_id: reviewData.log.pembimbing_id || reviewData.mentor?.pembimbing_id || "",
+        status_verifikasi: selectedStatus,
+        nilai_logbook: score,
+        komentar_review: comment,
+        signature_base64: sigDataUrl,
+        signed_by: mentorName
+      });
+
+      if (res.success) {
+        reviewData.log.status_verifikasi = selectedStatus;
+        reviewData.log.komentar_review = res.komentar_review;
+        reviewData.signature = { dataUrl: sigDataUrl, signedBy: mentorName, score, driveUrl: res.signature_url };
+        renderReviewPage();
+        showRevAlert(`Penilaian (${selectedStatus}) & tanda tangan berhasil disimpan!`, false);
+      } else {
+        showRevAlert(res.message || "Gagal menyimpan penilaian.", true);
+        btn.disabled = false;
+        btn.innerHTML = `<span class="material-symbols-outlined text-[19px]">verified</span><span>Simpan Penilaian &amp; Tanda Tangan</span>`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadReview);
+  </script>
+</body>
+</html>

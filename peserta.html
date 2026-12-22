@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Portal Peserta Magang | Merdeka Gold Resources — Pani Gold L&amp;D</title>
+  <link rel="icon" type="image/x-icon" href="./assets/favicon.ico" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#903f00",
+            "primary-container": "#b45309",
+            "primary-light": "#fff1eb",
+            secondary: "#d97706",
+            "secondary-soft": "#fef3c7",
+            tertiary: "#00625b",
+            "tertiary-soft": "#e6f7f5",
+            canvas: "#f8fafc",
+            ink: "#0f172a",
+            "ink-muted": "#475569",
+            "ink-subtle": "#64748b",
+            line: "#e2e8f0"
+          },
+          fontFamily: {
+            headline: ["Space Grotesk", "sans-serif"],
+            body: ["Manrope", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { overflow-x: hidden; }
+    body { font-family: "Manrope", sans-serif; background: #f8fafc; color: #0f172a; }
+    .font-headline { font-family: "Space Grotesk", sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: #fff !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+        z-index: 9999 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- DESKTOP LEFT SIDEBAR -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white border-r border-line z-30">
+    <!-- Brand -->
+    <div class="px-5 py-3.5 border-b border-line bg-white shrink-0 space-y-1">
+      <img src="./assets/Logo-MGR-Long-default.png" alt="Merdeka Gold Resources" class="h-7 w-auto object-contain" />
+      <p class="text-[10px] font-bold uppercase tracking-wider text-primary">Portal Peserta Magang • L&amp;D</p>
+    </div>
+
+    <!-- Active Participant Card -->
+    <div class="p-4 border-b border-line bg-slate-50/70">
+      <div class="flex items-center gap-3">
+        <div id="sb-avatar" class="w-10 h-10 rounded-full bg-primary text-white font-headline font-bold text-sm flex items-center justify-center shrink-0">NP</div>
+        <div class="min-w-0 flex-1">
+          <p id="sb-name" class="text-xs font-bold text-ink truncate">Memuat...</p>
+          <p id="sb-id" class="text-[11px] text-ink-subtle tabular-nums truncate">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-Stage Workflow Navigation -->
+    <nav id="desktop-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+    <!-- Bottom Utilities -->
+    <div class="p-3 border-t border-line space-y-1.5">
+      <button type="button" onclick="syncRemoteNow()" id="btn-sync-desktop" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-ink-muted hover:bg-slate-50 hover:text-ink transition-colors cursor-pointer">
+        <span class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px] text-tertiary">sync</span>
+          <span id="sync-label-desktop">Sinkronisasi Sheet</span>
+        </span>
+        <span id="sync-dot-desktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+      <button type="button" onclick="logoutParticipant()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 transition-colors cursor-pointer">
+        <span class="material-symbols-outlined text-[16px]">logout</span>
+        <span>Keluar / Pendaftaran Baru</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT SHELL -->
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-line">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-lg bg-white border border-line flex items-center justify-center p-1.5 shrink-0 shadow-2xs">
+            <img src="./assets/favicon.png" alt="MGR" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <p id="header-breadcrumb" class="text-[11px] font-bold uppercase tracking-wider text-primary truncate">Ringkasan Workflow</p>
+            <h1 id="header-title" class="font-headline text-base sm:text-xl font-bold text-ink leading-tight truncate">Beranda Peserta</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="logoutParticipant()" title="Keluar" class="lg:hidden w-9 h-9 rounded-lg border border-line flex items-center justify-center text-ink-muted hover:text-red-700 cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal 6-Stage Quick Pills -->
+      <div class="lg:hidden border-t border-slate-100 bg-slate-50/80 px-3 py-2 overflow-x-auto no-scrollbar">
+        <div id="mobile-stage-pills" class="flex items-center gap-1.5 w-max"></div>
+      </div>
+    </header>
+
+    <!-- DYNAMIC VIEWPORT -->
+    <main id="app-view" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 lg:pb-10 space-y-4 sm:space-y-5">
+      <!-- Rendered dynamically by peserta-app.js -->
+    </main>
+
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-line pb-safe">
+    <div id="mobile-bottom-nav" class="grid grid-cols-4 h-16 max-w-lg mx-auto"></div>
+  </nav>
+
+  <!-- MODAL: PERBAIKI LOGBOOK REVISI -->
+  <div id="modal-revisi" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-line space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold uppercase">Status: Revisi Mentor</span>
+          <h3 class="font-headline text-lg font-bold text-ink mt-1">Perbaiki &amp; Kirim Ulang Logbook</h3>
+        </div>
+        <button type="button" onclick="closeRevisiModal()" class="p-1 rounded-lg text-ink-subtle hover:bg-slate-100 cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900">
+        <p class="font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">feedback</span> Catatan Revisi Pembimbing:</p>
+        <p id="rev-mentor-note" class="mt-1 leading-relaxed"></p>
+      </div>
+
+      <form id="form-revisi" onsubmit="handleRevisiSubmit(event)" class="space-y-3">
+        <input type="hidden" id="rev-log-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Tanggal</label>
+            <input id="rev-tanggal" type="date" required class="w-full px-3 py-2 rounded-lg border border-line text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Jam Kerja</label>
+            <input id="rev-jam" type="number" step="0.5" min="0.5" max="14" required class="w-full px-3 py-2 rounded-lg border border-line text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Ringkasan Kegiatan (Diperbaiki)</label>
+          <textarea id="rev-ringkasan" rows="3" required class="w-full px-3 py-2 rounded-lg border border-line text-sm resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Output / Hasil Kerja</label>
+          <input id="rev-output" type="text" required class="w-full px-3 py-2 rounded-lg border border-line text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Tautan Bukti Baru (Google Drive / Dokumen)</label>
+          <input id="rev-link" type="url" required class="w-full px-3 py-2 rounded-lg border border-line text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Catatan Perbaikan untuk Mentor (Opsional)</label>
+          <input id="rev-catatan" type="text" placeholder="Contoh: Sudah disesuaikan dengan brand guide terbaru" class="w-full px-3 py-2 rounded-lg border border-line text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRevisiModal()" class="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-ink hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">send</span>
+            Kirim Ulang (Pending)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRATINJAU & CETAK DOKUMEN RESMI -->
+  <div id="modal-document" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-line max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-line flex items-center justify-between gap-3 no-print">
+        <h3 id="doc-modal-title" class="font-headline text-base font-bold text-ink">Pratinjau Dokumen</h3>
+        <button type="button" onclick="closeDocModal()" class="p-1 rounded-lg text-ink-subtle hover:bg-slate-100 cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div id="print-area" class="p-5 sm:p-6 overflow-y-auto flex-1"></div>
+      <div id="doc-modal-footer" class="px-5 py-3.5 border-t border-line bg-slate-50 flex flex-wrap items-center justify-between gap-2 no-print"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div id="toast-inner" class="bg-slate-900 text-white rounded-xl px-4 py-3 shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <span id="toast-icon" class="material-symbols-outlined text-[18px] text-amber-400">check_circle</span>
+      <span id="toast-msg" class="flex-1"></span>
+    </div>
+  </div>
+
+  <script src="./assets/js/magang-store.js"></script>
+  <script src="./assets/js/surat-generator.js"></script>
+  <script src="./assets/js/form-penilaian-pkl.js"></script>
+  <script src="./assets/js/sertifikat-generator.js"></script>
+  <script src="./assets/js/peserta-app.js"></script>
+</body>
+</html>

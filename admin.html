@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Portal Admin HR &amp; L&amp;D | Merdeka Gold Resources — Pani Gold</title>
+  <link rel="icon" type="image/x-icon" href="./assets/favicon.ico" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#903f00",
+            "primary-container": "#b45309",
+            "primary-light": "#fff1eb",
+            secondary: "#d97706",
+            tertiary: "#00625b",
+            "tertiary-soft": "#e6f7f5",
+            canvas: "#f8fafc",
+            ink: "#0f172a",
+            "ink-muted": "#475569",
+            "ink-subtle": "#64748b",
+            line: "#e2e8f0"
+          },
+          fontFamily: {
+            headline: ["Space Grotesk", "sans-serif"],
+            body: ["Manrope", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { overflow-x: hidden; }
+    body { font-family: "Manrope", sans-serif; background: #f8fafc; color: #0f172a; }
+    .font-headline { font-family: "Space Grotesk", sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- DESKTOP LEFT SIDEBAR -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-slate-950 text-slate-100 z-30">
+    <!-- Brand (High-contrast white bar for official MGR logo) -->
+    <div class="px-5 py-3.5 bg-white border-b border-slate-800 shrink-0 space-y-1">
+      <img src="./assets/Logo-MGR-Long-default.png" alt="Merdeka Gold Resources" class="h-7 w-auto object-contain" />
+      <p class="text-[10px] font-bold uppercase tracking-wider text-primary">Admin Console HR &amp; L&amp;D</p>
+    </div>
+
+    <!-- Role Info -->
+    <div class="p-4 border-b border-slate-800 bg-slate-900/60">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-headline font-bold text-xs flex items-center justify-center shrink-0">HR</div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-white truncate">Administrator HR / L&amp;D</p>
+          <p class="text-[11px] text-slate-400 truncate">Kontrol 12 Sheet MAGANG-LND</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-Stage HR Navigation -->
+    <nav id="admin-desktop-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+    <!-- Bottom Switchers & Sync -->
+    <div class="p-3 border-t border-slate-800 space-y-1.5">
+      <button type="button" onclick="syncAdminRemote()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer">
+        <span class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px] text-teal-400">sync</span>
+          <span id="admin-sync-label">Sinkronisasi Sheet</span>
+        </span>
+        <span id="admin-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+      <a href="./mentor.html" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-teal-300 hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">supervisor_account</span>
+        <span>Lihat Portal Mentor</span>
+      </a>
+      <a href="./peserta.html" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">school</span>
+        <span>Lihat Portal Peserta</span>
+      </a>
+      <a href="./index.html" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+        <span class="material-symbols-outlined text-[16px]">home</span>
+        <span>Halaman Utama / Login</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT SHELL -->
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-line">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-lg bg-white border border-line flex items-center justify-center p-1.5 shrink-0 shadow-2xs">
+            <img src="./assets/favicon.png" alt="MGR" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <p id="admin-breadcrumb" class="text-[11px] font-bold uppercase tracking-wider text-primary truncate">Workflow 2 • Admin HR</p>
+            <h1 id="admin-page-title" class="font-headline text-base sm:text-xl font-bold text-ink leading-tight truncate">Ringkasan HR</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="admin-sheet-link" href="#" target="_blank" rel="noopener" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-white hover:bg-slate-50 text-xs font-semibold text-ink">
+            <span class="material-symbols-outlined text-[16px] text-tertiary">table_view</span>
+            <span>Buka Spreadsheet</span>
+          </a>
+          <button type="button" onclick="openAdminApiConfig()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-white hover:bg-slate-50 text-xs font-semibold text-ink cursor-pointer">
+            <span class="material-symbols-outlined text-[16px] text-primary">database</span>
+            <span id="admin-api-badge">Mode Demo</span>
+          </button>
+          <a href="./peserta.html" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-primary-light text-primary text-xs font-bold">
+            Peserta
+          </a>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal Navigation -->
+      <div class="lg:hidden border-t border-slate-100 bg-slate-50 px-3 py-2 overflow-x-auto no-scrollbar">
+        <div id="admin-mobile-nav" class="flex items-center gap-1.5 w-max"></div>
+      </div>
+    </header>
+
+    <!-- DYNAMIC VIEWPORT -->
+    <main id="admin-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-12 space-y-4 sm:space-y-5">
+      <!-- Rendered dynamically by admin-app.js -->
+    </main>
+
+  </div>
+
+  <!-- GENERIC REUSABLE MODAL FOR HR ACTIONS -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-line max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-line flex items-start justify-between gap-3">
+        <div>
+          <p id="admin-modal-sub" class="text-[11px] font-bold uppercase tracking-wider text-primary"></p>
+          <h3 id="admin-modal-title" class="font-headline text-base sm:text-lg font-bold text-ink"></h3>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="p-1 rounded-lg text-ink-subtle hover:bg-slate-100 cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div id="admin-modal-body" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="admin-toast" class="fixed bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div class="bg-slate-900 text-white rounded-xl px-4 py-3 shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <span id="admin-toast-icon" class="material-symbols-outlined text-[18px] text-emerald-400">check_circle</span>
+      <span id="admin-toast-msg" class="flex-1"></span>
+    </div>
+  </div>
+
+  <script src="./assets/js/magang-store.js"></script>
+  <script src="./assets/js/surat-generator.js"></script>
+  <script src="./assets/js/form-permintaan-pkl.js"></script>
+  <script src="./assets/js/form-penilaian-pkl.js"></script>
+  <script src="./assets/js/finance-logbook-draft.js"></script>
+  <script src="./assets/js/sertifikat-generator.js"></script>
+  <script src="./assets/js/kontrak-magang-generator.js"></script>
+  <script src="./assets/js/admin-bulk.js"></script>
+  <script src="./assets/js/admin-laporan.js"></script>
+  <script src="./assets/js/admin-app.js"></script>
+</body>
+</html>
